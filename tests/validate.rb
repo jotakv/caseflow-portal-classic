@@ -2,6 +2,8 @@
 
 # Offline source checks only. Shopify Liquid exercises portable validation fragments;
 # it does not emulate Power Pages authentication, permission rewriting or Dataverse.
+gem 'strscan', '3.2.0'
+require 'strscan'
 require 'yaml'
 require 'rexml/document'
 require 'liquid'

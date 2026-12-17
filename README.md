@@ -33,6 +33,7 @@ Se utiliza el formato Git YAML sin prefijos observado en el repositorio de refer
 El workflow de GitHub ejecuta `ruby tests/validate.rb`. Sus dependencias son exclusivamente de validación y no forman parte del sitio:
 
 ```bash
+gem install --user-install strscan --version 3.2.0 --no-document
 gem install --user-install liquid --version 5.14.1 --no-document
 gem install --user-install rexml --version 3.4.4 --no-document
 ruby tests/validate.rb
