@@ -8,6 +8,14 @@ Se implementa un portal clásico de consulta mediante Liquid + HTML5 + CSS3 en `
 
 Confianza alta en la revisión de fuentes y en las convenciones documentadas; validación de ejecución en Power Pages pendiente. No se afirma que el sitio esté desplegado, publicado, probado con contactos reales o listo para importar sin vincularlo a un sitio.
 
+## Entrega y comprobación
+
+- [Pull Request #1](https://github.com/jotakv/caseflow-portal-classic/pull/1), dirigida a main.
+- 45 archivos modificados o creados; implementación y documentación confirmadas en la rama dedicada.
+- 17 grupos de comprobación superados en [GitHub Actions](https://github.com/jotakv/caseflow-portal-classic/actions/runs/50149891517), sobre el commit de fuentes `caa4767d72c58c8c158fd5e0b492431b409fcf34`.
+- Relectura a través de GitHub de las cinco plantillas, los dos permisos y las dos reglas: contenido confirmado.
+- Sin cambios en la rama principal, en la referencia o en ningún entorno de Power Platform.
+
 ## Auditoría inicial
 
 - Destino: rama `main`, commit `a1eb27c7571bce2accb1678d8cf12caf82198b32`. Solo existía README.md, de 25 bytes.

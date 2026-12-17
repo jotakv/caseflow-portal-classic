@@ -31,7 +31,14 @@ La validación de idioma estricta debe fallar hasta completar el ID real de Port
 
 ## Resultado de la ejecución
 
-Pendiente de registrar el resultado confirmado del workflow de la PR. No se ha ejecutado Power Pages ni Dataverse.
+**17 grupos de comprobación superados** en GitHub Actions el 17 de diciembre de 2026.
+
+- Commit de fuentes validado: `caa4767d72c58c8c158fd5e0b492431b409fcf34`.
+- [Ejecución confirmada](https://github.com/jotakv/caseflow-portal-classic/actions/runs/50149891517), job `source-validation`: success.
+- El resultado incluye el aviso explícito de Portal Language es-ES sin vincular; no equivale a una exportación importable.
+- Los cambios posteriores que únicamente registren esta evidencia no alteran las fuentes validadas.
+
+No se ha ejecutado Power Pages ni Dataverse.
 
 ## Matriz de aceptación de entorno — no ejecutada
 
