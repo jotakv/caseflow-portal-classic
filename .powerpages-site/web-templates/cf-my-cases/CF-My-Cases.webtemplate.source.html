@@ -1,0 +1,112 @@
+{% extends 'CF Layout' %}
+{% block title %}Mis expedientes{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<h1>Mis expedientes</h1>
+{% comment %}Native page rules and table permissions are mandatory; this guard is defense in depth.{% endcomment %}
+{% assign cf_can_view = false %}
+{% if user %}
+  {% if user.roles contains 'CF External Applicant' %}
+    {% assign cf_can_view = true %}
+  {% endif %}
+{% endif %}
+{% if cf_can_view %}
+  {% comment %}CF PAGE VALIDATION START. Simple paging is bounded to 50,000 rows (5,000 pages).{% endcomment %}
+  {% assign cf_page = 1 %}
+  {% assign cf_page_input = request.params.page | default: '1' | append: '' %}
+  {% if cf_page_input.size > 0 and cf_page_input.size <= 4 %}
+    {% assign cf_page_remainder = cf_page_input | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' %}
+    {% if cf_page_remainder == '' %}
+      {% assign cf_page_number = cf_page_input | plus: 0 %}
+      {% if cf_page_number > 0 and cf_page_number <= 5000 %}
+        {% assign cf_page = cf_page_number %}
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  {% comment %}CF PAGE VALIDATION END.{% endcomment %}
+  {% assign cf_cases = nil %}
+  {% comment %}Do not render captured diagnostics. Capture is not an exception handler; see the environment handoff.{% endcomment %}
+  {% capture cf_fetch_output %}{% fetchxml cf_cases %}
+  <fetch version="1.0" mapping="logical" count="10" page="{{ cf_page | escape }}">
+    <entity name="al_request">
+      <attribute name="al_requestid"></attribute>
+      <attribute name="al_requestnumber"></attribute>
+      <attribute name="al_name"></attribute>
+      <attribute name="al_requeststatus"></attribute>
+      <attribute name="al_submittedon"></attribute>
+      <attribute name="al_laststatuschangedon"></attribute>
+      <order attribute="al_laststatuschangedon" descending="true"></order>
+      <order attribute="al_requestid" descending="false"></order>
+      <filter type="and">
+        <condition attribute="al_applicantcontactid" operator="eq" value="{{ user.id | escape }}"></condition>
+      </filter>
+      <link-entity name="al_requesttype" from="al_requesttypeid" to="al_requesttypeid" link-type="outer" alias="cf_type">
+        <attribute name="al_name" alias="cf_type_name"></attribute>
+      </link-entity>
+    </entity>
+  </fetch>
+  {% endfetchxml %}{% endcapture %}
+  {% if cf_fetch_output == '' and cf_cases.results.entities != nil %}
+    {% assign cf_case_count = cf_cases.results.entities.size %}
+    {% if cf_case_count > 0 %}
+      <p>Consulta tus expedientes, ordenados por su última actualización.</p>
+      <div class="table-container" role="region" aria-label="Tabla de expedientes" tabindex="0">
+        <table>
+          <caption>Tus expedientes · Página {{ cf_page | escape }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Referencia</th>
+              <th scope="col">Asunto</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Fecha de presentación</th>
+              <th scope="col">Última actualización</th>
+              <th scope="col">Consulta</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cf_case in cf_cases.results.entities %}
+            <tr>
+              <td>{{ cf_case.al_requestnumber | default: 'Sin referencia' | escape }}</td>
+              <td>{{ cf_case.al_name | default: 'Sin asunto' | escape }}</td>
+              <td>{{ cf_case.cf_type_name | default: 'Sin tipo' | escape }}</td>
+              <td>{% include 'CF Status Label' status: cf_case.al_requeststatus %}</td>
+              <td>{% if cf_case.al_submittedon %}{{ cf_case.al_submittedon | date: 'dd/MM/yyyy' | escape }}{% else %}Sin presentar{% endif %}</td>
+              <td>{% if cf_case.al_laststatuschangedon %}{{ cf_case.al_laststatuschangedon | date: 'dd/MM/yyyy' | escape }}{% else %}No disponible{% endif %}</td>
+              <td><a href="/case-details/?id={{ cf_case.al_requestid | url_encode | escape }}">Ver expediente<span class="visually-hidden">: {{ cf_case.al_requestnumber | default: 'Sin referencia' | escape }} · {{ cf_case.al_name | default: 'Sin asunto' | escape }}</span></a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elsif cf_page == 1 %}
+      <p class="notice">No tienes expedientes registrados actualmente.</p>
+    {% else %}
+      <p class="notice">No hay expedientes en esta página. <a href="/my-cases/">Volver a la primera página</a>.</p>
+    {% endif %}
+    {% if cf_page > 1 or cf_cases.results.more_records %}
+    <nav class="pagination" aria-label="Paginación de expedientes">
+      {% if cf_page > 1 %}
+      <a rel="prev" href="/my-cases/?page={{ cf_page | minus: 1 | escape }}">Anterior</a>
+      {% endif %}
+      <span aria-current="page">Página {{ cf_page | escape }}</span>
+      {% if cf_cases.results.more_records and cf_page < 5000 %}
+      <a rel="next" href="/my-cases/?page={{ cf_page | plus: 1 | escape }}">Siguiente</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+    {% if cf_cases.results.more_records and cf_page == 5000 %}
+    <p class="notice">Has alcanzado el límite de consulta del portal.</p>
+    {% endif %}
+  {% else %}
+    <p class="notice">No hemos podido consultar tus expedientes. Inténtalo de nuevo más tarde.</p>
+  {% endif %}
+{% else %}
+  {% if user %}
+  <p class="notice">No tienes permisos para consultar esta página.</p>
+  {% else %}
+  <p class="notice">Inicia sesión para consultar tus expedientes.</p>
+  <a class="button" href="{{ website.sign_in_url_substitution | escape }}">Iniciar sesión</a>
+  {% endif %}
+{% endif %}
+{% endblock %}

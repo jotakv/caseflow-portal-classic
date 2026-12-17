@@ -1,0 +1,5 @@
+# Source identity only. TODO: bind to a verified classic Enhanced Data Model site export; see docs/ENVIRONMENT_HANDOFF.md.
+defaultlanguage: 6618b210-40bf-4c36-9336-00000000000b
+id: 6618b210-40bf-4c36-9336-00000000000a
+name: CaseFlow Classic
+website_language: 3082

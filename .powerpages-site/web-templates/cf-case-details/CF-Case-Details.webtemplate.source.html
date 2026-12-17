@@ -1,0 +1,78 @@
+{% extends 'CF Layout' %}
+{% block title %}Detalle del expediente{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<h1>Detalle del expediente</h1>
+{% assign cf_can_view = false %}
+{% if user %}
+  {% if user.roles contains 'CF External Applicant' %}
+    {% assign cf_can_view = true %}
+  {% endif %}
+{% endif %}
+{% assign cf_found = false %}
+{% if cf_can_view %}
+  {% comment %}CF GUID VALIDATION START. Canonical 8-4-4-4-12 hex only; no regex or permissive conversion.{% endcomment %}
+  {% assign cf_id_valid = false %}
+  {% assign cf_requested_id = request.params.id | default: '' | append: '' | downcase %}
+  {% if cf_requested_id.size == 36 %}
+    {% assign cf_parts = cf_requested_id | split: '-' %}
+    {% if cf_parts.size == 5 %}
+      {% if cf_parts[0].size == 8 and cf_parts[1].size == 4 and cf_parts[2].size == 4 and cf_parts[3].size == 4 and cf_parts[4].size == 12 %}
+        {% assign cf_hex_remainder = cf_requested_id | remove: '-' | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: 'a' | remove: 'b' | remove: 'c' | remove: 'd' | remove: 'e' | remove: 'f' %}
+        {% if cf_hex_remainder == '' %}
+          {% assign cf_id_valid = true %}
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  {% comment %}CF GUID VALIDATION END.{% endcomment %}
+  {% if cf_id_valid %}
+    {% assign cf_details = nil %}
+    {% comment %}Permission-filtered results only. Never output the query XML or captured diagnostic text.{% endcomment %}
+    {% capture cf_fetch_output %}{% fetchxml cf_details %}
+    <fetch version="1.0" mapping="logical" count="1" page="1">
+      <entity name="al_request">
+        <attribute name="al_requestid"></attribute>
+        <attribute name="al_requestnumber"></attribute>
+        <attribute name="al_name"></attribute>
+        <attribute name="al_description"></attribute>
+        <attribute name="al_requeststatus"></attribute>
+        <attribute name="al_submittedon"></attribute>
+        <attribute name="al_laststatuschangedon"></attribute>
+        <filter type="and">
+          <condition attribute="al_requestid" operator="eq" value="{{ cf_requested_id | escape }}"></condition>
+          <condition attribute="al_applicantcontactid" operator="eq" value="{{ user.id | escape }}"></condition>
+        </filter>
+        <link-entity name="al_requesttype" from="al_requesttypeid" to="al_requesttypeid" link-type="outer" alias="cf_type">
+          <attribute name="al_name" alias="cf_type_name"></attribute>
+        </link-entity>
+      </entity>
+    </fetch>
+    {% endfetchxml %}{% endcapture %}
+    {% if cf_fetch_output == '' and cf_details.results.entities.size == 1 %}
+      {% assign cf_found = true %}
+      {% assign cf_case = cf_details.results.entities | first %}
+      <dl class="case-details">
+        <dt>Referencia</dt>
+        <dd>{{ cf_case.al_requestnumber | default: 'Sin referencia' | escape }}</dd>
+        <dt>Asunto</dt>
+        <dd>{{ cf_case.al_name | default: 'Sin asunto' | escape }}</dd>
+        <dt>Tipo</dt>
+        <dd>{{ cf_case.cf_type_name | default: 'Sin tipo' | escape }}</dd>
+        <dt>Descripción</dt>
+        <dd class="description">{{ cf_case.al_description | default: 'Sin descripción.' | escape }}</dd>
+        <dt>Estado</dt>
+        <dd>{% include 'CF Status Label' status: cf_case.al_requeststatus %}</dd>
+        <dt>Fecha de presentación</dt>
+        <dd>{% if cf_case.al_submittedon %}{{ cf_case.al_submittedon | date: 'dd/MM/yyyy' | escape }}{% else %}Sin presentar{% endif %}</dd>
+        <dt>Última actualización</dt>
+        <dd>{% if cf_case.al_laststatuschangedon %}{{ cf_case.al_laststatuschangedon | date: 'dd/MM/yyyy' | escape }}{% else %}No disponible{% endif %}</dd>
+      </dl>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% unless cf_found %}
+<p class="notice">No hemos encontrado el expediente solicitado o no tienes permisos para consultarlo.</p>
+{% endunless %}
+<p><a href="/my-cases/">Volver a mis expedientes</a></p>
+{% endblock %}

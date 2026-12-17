@@ -1,0 +1,13 @@
+adx_entitypermission_webrole:
+- 6618b210-40bf-4c36-9336-000000000013
+append: false
+appendto: false
+contactrelationship: al_contact_request_applicant
+create: false
+delete: false
+entitylogicalname: al_request
+entityname: CF Request Contact Read
+id: 6618b210-40bf-4c36-9336-000000000016
+read: true
+scope: 756150001
+write: false

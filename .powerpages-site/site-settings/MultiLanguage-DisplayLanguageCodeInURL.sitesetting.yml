@@ -1,0 +1,4 @@
+# Required for the root-relative URLs in this single-language es-ES site.
+id: 6618b210-40bf-4c36-9336-00000000001a
+name: MultiLanguage/DisplayLanguageCodeInURL
+value: 'False'
