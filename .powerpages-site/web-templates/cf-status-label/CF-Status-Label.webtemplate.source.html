@@ -1,0 +1,28 @@
+{% comment %}
+Single public status mapping. Source: caseflow-portal/src/constants/requestStatus.ts
+and src/i18n/locales/es-ES.json at ec7ac1b4180517e63f5742c1513442357ea33dbc.
+Only Draft is confirmed. Numeric values are never output.
+A formatted Choice label is preferred only when it is an approved Spanish public label:
+a raw internal workflow label must not leak into the citizen portal.
+{% endcomment %}
+{% assign cf_status_label = 'Estado no disponible' %}
+{% case status.value %}
+  {% when 120910000 %}{% assign cf_status_label = 'Borrador' %}
+  {% when 120910001 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'Enviada' %}
+  {% when 120910002 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'En tramitación' %}
+  {% when 120910003 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'En revisión' %}
+  {% when 120910004 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'Pendiente de tu información' %}
+  {% when 120910005 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'En tramitación' %}
+  {% when 120910006 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'En tramitación' %}
+  {% when 120910007 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'En tramitación' %}
+  {% when 120910008 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'En tramitación' %}
+  {% when 120910009 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'En tramitación' %}
+  {% when 120910010 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'Aprobada' %}
+  {% when 120910011 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'Rechazada' %}
+  {% when 120910012 %}{% comment %}TODO: verify in Dataverse{% endcomment %}{% assign cf_status_label = 'Cerrada' %}
+{% endcase %}
+{% assign cf_public_labels = 'Borrador|Enviada|En revisión|En tramitación|Pendiente de tu información|Aprobada|Rechazada|Cerrada|Estado no disponible' | split: '|' %}
+{% if cf_public_labels contains status.label %}
+  {% assign cf_status_label = status.label %}
+{% endif %}
+<span class="status-label">{{ cf_status_label | escape }}</span>

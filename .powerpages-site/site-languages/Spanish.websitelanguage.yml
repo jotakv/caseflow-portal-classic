@@ -1,0 +1,5 @@
+# TODO: set portallanguageid from the target site's verified es-ES Portal Language record. Never reuse the reference site's English ID.
+id: 6618b210-40bf-4c36-9336-00000000000b
+name: Español
+publishingstate: 6618b210-40bf-4c36-9336-000000000009
+systemlanguage: 3082

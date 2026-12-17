@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  {% block robots %}{% endblock %}
+  <title>{% block title %}Inicio{% endblock %} | CaseFlow</title>
+  <link rel="stylesheet" href="/caseflow.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="/" aria-label="CaseFlow, ir al inicio">CaseFlow</a>
+      <nav aria-label="Navegación principal">
+        <ul class="navigation">
+          <li><a href="/">Inicio</a></li>
+          <li><a href="/my-cases/">Mis expedientes</a></li>
+          {% if user %}
+          <li><a href="{{ website.sign_out_url_substitution | escape }}">Cerrar sesión</a></li>
+          {% else %}
+          <li><a href="{{ website.sign_in_url_substitution | escape }}">Iniciar sesión</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="container main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container"><p>CaseFlow · Portal ciudadano</p></div>
+  </footer>
+</body>
+</html>

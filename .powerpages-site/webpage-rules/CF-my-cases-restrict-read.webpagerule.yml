@@ -1,0 +1,7 @@
+adx_webpageaccesscontrolrule_webrole:
+- 6618b210-40bf-4c36-9336-000000000013
+id: 6618b210-40bf-4c36-9336-000000000014
+name: CF my-cases restrict read
+right: 2
+scope: 1
+webpageid: 6618b210-40bf-4c36-9336-00000000000e

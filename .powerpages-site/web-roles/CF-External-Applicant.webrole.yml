@@ -1,0 +1,5 @@
+# Explicitly assigned role. authenticatedusersrole=false prevents automatic assignment to every signed-in contact.
+anonymoususersrole: false
+authenticatedusersrole: false
+id: 6618b210-40bf-4c36-9336-000000000013
+name: CF External Applicant

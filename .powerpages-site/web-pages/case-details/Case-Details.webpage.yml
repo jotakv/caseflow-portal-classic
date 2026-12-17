@@ -1,0 +1,14 @@
+displayorder: 3
+enablerating: false
+enabletracking: false
+excludefromsearch: true
+hiddenfromsitemap: true
+id: 6618b210-40bf-4c36-9336-000000000010
+isroot: true
+name: Detalle del expediente
+pagetemplateid: 6618b210-40bf-4c36-9336-000000000008
+parentpageid: 6618b210-40bf-4c36-9336-00000000000c
+partialurl: case-details
+publishingstateid: 6618b210-40bf-4c36-9336-000000000009
+sharedpageconfiguration: false
+title: Detalle del expediente
